@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>答案之書 | The Book of Answers</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts 襯線字體營造典雅書籍感 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 自訂字體與基礎變數 */
+        :root {
+            --gold-light: #f3e5ab;
+            --gold-main: #d4af37;
+            --gold-dark: #996515;
+            --velvet-bg: #1a0f1d;
+            --cover-bg: #1e1326;
+            --paper-bg: #f4ecd8;
+            --paper-edge: #dcd0b8;
+        }
+
+        body {
+            font-family: 'Noto Serif TC', serif;
+            background: radial-gradient(circle at 50% 40%, #241630 0%, #0d0711 100%);
+            color: var(--gold-light);
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* 絨布質感紋理疊加 */
+        .velvet-texture {
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
+                radial-gradient(rgba(212, 175, 55, 0.04) 1px, transparent 0);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        /* 金色金屬漸層文字 */
+        .gold-text {
+            background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 45%, #b38728 70%, #fbf5b7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 2px 10px rgba(212, 175, 55, 0.25);
+        }
+
+        /* 燙金邊框效果 */
+        .gold-border {
+            border: 1.5px solid rgba(212, 175, 55, 0.6);
+            box-shadow: 
+                0 0 15px rgba(212, 175, 55, 0.15),
+                inset 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        /* 3D 書本舞台容器 */
+        .book-scene {
+            perspective: 1800px;
+            width: 100%;
+            max-width: 360px;
+            height: 490px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        @media (min-width: 640px) {
+            .book-scene {
+                max-width: 400px;
+                height: 540px;
+            }
+        }
+
+        /* 書本主體 */
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border-radius: 6px 16px 16px 6px;
+            box-shadow: 
+                -12px 15px 30px rgba(0, 0, 0, 0.85),
+                0 0 40px rgba(212, 175, 55, 0.12);
+        }
+
+        /* 書本呼吸光暈 */
+        .book-glow {
+            animation: mysticPulse 4s infinite ease-in-out;
+        }
+
+        @keyframes mysticPulse {
+            0%, 100% { box-shadow: -12px 15px 30px rgba(0, 0, 0, 0.85), 0 0 25px rgba(212, 175, 55, 0.15); }
+            50% { box-shadow: -12px 15px 35px rgba(0, 0, 0, 0.9), 0 0 45px rgba(212, 175, 55, 0.35); }
+        }
+
+        /* 感應翻頁時的震動與強光 */
+        .book-channeling {
+            animation: channelingShake 0.18s infinite alternate ease-in-out;
+            box-shadow: -12px 15px 35px rgba(0, 0, 0, 0.9), 0 0 60px rgba(243, 229, 171, 0.55) !important;
+        }
+
+        @keyframes channelingShake {
+            0% { transform: rotateY(-3deg) rotateZ(-0.6deg) scale(1.015); }
+            100% { transform: rotateY(3deg) rotateZ(0.6deg) scale(1.02); }
+        }
+
+        /* 書脊與書頁厚度 (右側與底部切口) */
+        .book-spine {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 24px;
+            background: linear-gradient(90deg, #120a17 0%, #2c1b38 40%, #160c1c 80%, #0d0611 100%);
+            border-radius: 6px 0 0 6px;
+            z-index: 30;
+            box-shadow: inset -2px 0 5px rgba(0,0,0,0.7);
+        }
+
+        /* 書頁切口堆疊效果 */
+        .book-pages-block {
+            position: absolute;
+            top: 8px;
+            bottom: 8px;
+            left: 16px;
+            right: 4px;
+            background: var(--paper-bg);
+            border-radius: 2px 12px 12px 2px;
+            box-shadow: 
+                inset 12px 0 20px rgba(60, 40, 20, 0.25),
+                4px 0 0 #d5c7a9,
+                7px 0 0 #c4b494,
+                10px 0 0 #b3a280,
+                12px 2px 10px rgba(0,0,0,0.5);
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        /* 羊皮紙質感與微光 */
+        .parchment {
+            background-color: #f6eedc;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.6) 0%, rgba(212, 193, 152, 0.35) 100%),
+                repeating-linear-gradient(0deg, rgba(139, 115, 85, 0.03) 0px, rgba(139, 115, 85, 0.03) 1px, transparent 1px, transparent 4px);
+        }
+
+        /* 封面 (可 3D 翻開) */
+        .book-cover {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #271734 0%, #150b1d 65%, #0f0714 100%);
+            border-radius: 6px 16px 16px 6px;
+            transform-origin: left center;
+            transition: transform 1.1s cubic-bezier(0.34, 1.15, 0.64, 1), opacity 0.4s ease;
+            z-index: 25;
+            backface-visibility: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 24px 24px 36px;
+            cursor: pointer;
+        }
+
+        /* 封面翻開狀態 */
+        .book.is-open .book-cover {
+            transform: rotateY(-165deg);
+            pointer-events: none;
+        }
+
+        /* 快速翻動的動態書頁層 */
+        .flipping-leaf {
+            position: absolute;
+            top: 8px;
+            bottom: 8px;
+            left: 20px;
+            right: 6px;
+            background: linear-gradient(90deg, #e5d8bc 0%, #f9f3e3 30%, #efe4cc 100%);
+            border-radius: 2px 12px 12px 2px;
+            transform-origin: left center;
+            z-index: 15;
+            pointer-events: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            border-right: 1px solid rgba(180, 160, 120, 0.5);
+        }
+
+        @keyframes rapidFlip {
+            0% {
+                transform: rotateY(0deg);
+                opacity: 0.95;
+            }
+            50% {
+                transform: rotateY(-85deg);
+                background: linear-gradient(90deg, #d8c8a8 0%, #fffdf7 50%, #e0d2b4 100%);
+            }
+            100% {
+                transform: rotateY(-170deg);
+                opacity: 0;
+            }
+        }
+
+        .animate-leaf {
+            animation: rapidFlip 0.32s cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+        }
+
+        /* 答案文字淡入浮現動畫 */
+        .answer-reveal {
+            animation: revealText 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes revealText {
+            0% {
+                opacity: 0;
+                transform: translateY(12px) scale(0.96);
+                filter: blur(4px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        /* 裝飾性四角雕花 SVG 樣式 */
+        .corner-ornament {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            color: #d4af37;
+            opacity: 0.75;
+            pointer-events: none;
+        }
+
+        /* 粒子畫布 */
+        #stardust-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between items-center p-4 sm:p-6 velvet-texture relative">
+
+    <!-- 背景星塵畫布 -->
+    <canvas id="stardust-canvas"></canvas>
+
+    <!-- 頂部導覽列：標題與音效/歷史控制 -->
+    <header class="w-full max-w-2xl flex justify-between items-center z-20 pt-1">
+        <div class="flex items-center space-x-2">
+            <span class="text-amber-400 text-lg">✦</span>
+            <span class="font-cinzel text-xs sm:text-sm tracking-[0.25em] text-amber-200/80 uppercase">The Book of Answers</span>
+        </div>
+        
+        <div class="flex items-center space-x-2">
+            <!-- 歷史紀錄按鈕 -->
+            <button id="btn-history" title="神諭紀錄" class="p-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-amber-500/30 text-amber-200/90 transition active:scale-95 flex items-center space-x-1.5 text-xs">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+                <span class="hidden sm:inline">足跡</span>
+            </button>
+
+            <!-- 音效開關按鈕 -->
+            <button id="btn-sound" title="切換音效" class="p-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-amber-500/30 text-amber-200/90 transition active:scale-95">
+                <!-- 開啟音效圖示 -->
+                <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                </svg>
+                <!-- 靜音圖示 -->
+                <svg id="icon-sound-off" class="w-4 h-4 hidden text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 中央主要互動區 -->
+    <main class="w-full max-w-xl flex flex-col items-center justify-center my-auto py-3 z-10">
+        
+        <!-- 選填問題輸入框 -->
+        <div id="question-box" class="w-full max-w-sm mb-4 transition-all duration-500">
+            <div class="relative flex items-center">
+                <input 
+                    type="text" 
+                    id="user-question" 
+                    maxlength="40"
+                    placeholder="在此寫下或默念你心中的疑惑（選填）..." 
+                    class="w-full bg-black/30 border border-amber-500/30 focus:border-amber-400/80 rounded-full px-4 py-2 text-center text-sm text-amber-100 placeholder-amber-200/40 focus:outline-none focus:ring-1 focus:ring-amber-400/50 transition backdrop-blur-sm"
+                >
+                <button id="clear-question" class="hidden absolute right-3 text-amber-300/50 hover:text-amber-200 text-xs p-1">✕</button>
+            </div>
+        </div>
+
+        <!-- 3D 精裝答案之書 -->
+        <div class="book-scene" id="book-scene">
+            <div class="book book-glow" id="the-book">
+                
+                <!-- 書脊裝飾 -->
+                <div class="book-spine flex flex-col justify-between py-8 items-center">
+                    <div class="w-3 h-[2px] bg-amber-500/50"></div>
+                    <div class="w-3 h-[2px] bg-amber-500/50"></div>
+                    <div class="w-3 h-[2px] bg-amber-500/50"></div>
+                    <div class="w-3 h-[2px] bg-amber-500/50"></div>
+                </div>
+
+                <!-- 內部書頁區塊 (答案顯示區) -->
+                <div class="book-pages-block parchment flex flex-col justify-between p-6 sm:p-8 pl-8 sm:pl-10 text-stone-800 relative">
+                    <!-- 內頁細框線 -->
+                    <div class="absolute inset-3 left-6 border border-amber-900/20 rounded-lg pointer-events-none"></div>
+                    
+                    <!-- 頁眉頁碼與星象裝飾 -->
+                    <div class="flex justify-between items-center text-xs text-amber-900/60 font-cinzel tracking-widest z-10">
+                        <span>ORACLE</span>
+                        <span id="page-number">P. 108</span>
+                    </div>
+
+                    <!-- 答案核心顯示區域 -->
+                    <div class="my-auto flex flex-col items-center justify-center text-center px-2 z-10">
+                        <!-- 顯示使用者剛才問的問題（若有） -->
+                        <p id="revealed-question" class="text-xs text-amber-900/60 italic mb-4 line-clamp-2 hidden"></p>
+                        
+                        <div class="w-8 h-[1px] bg-amber-800/30 mb-5"></div>
+                        
+                        <!-- 啟示語錄 -->
+                        <h2 id="answer-text" class="text-2xl sm:text-3xl font-bold text-stone-900 leading-relaxed tracking-wide">
+                            靜心聆聽內在的聲音
+                        </h2>
+                        
+                        <!-- 英文副標（增添儀式感） -->
+                        <p id="answer-subtext" class="font-cinzel text-[11px] sm:text-xs text-amber-900/70 tracking-[0.15em] uppercase mt-4">
+                            LISTEN TO YOUR INNER VOICE
+                        </p>
+
+                        <div class="w-8 h-[1px] bg-amber-800/30 mt-5"></div>
+                    </div>
+
+                    <!-- 頁尾符號 -->
+                    <div class="text-center text-amber-900/50 text-sm z-10">
+                        ❧
+                    </div>
+                </div>
+
+                <!-- 動態快速翻頁容器 (JS 會在翻頁時動態插入頁片) -->
+                <div id="flipping-container" class="absolute inset-0 pointer-events-none z-15"></div>
+
+                <!-- 精裝封面 -->
+                <div class="book-cover" id="book-cover">
+                    <!-- 外框與內框燙金線條 -->
+                    <div class="w-full h-full border border-amber-400/50 rounded-lg p-4 flex flex-col justify-between items-center relative">
+                        
+                        <!-- 四角復古雕花 -->
+                        <svg class="corner-ornament top-1.5 left-1.5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M2 2h10v2H4v8H2V2zm4 4h6v2H8v4H6V6z"/>
+                        </svg>
+                        <svg class="corner-ornament top-1.5 right-1.5 rotate-90" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M2 2h10v2H4v8H2V2zm4 4h6v2H8v4H6V6z"/>
+                        </svg>
+                        <svg class="corner-ornament bottom-1.5 right-1.5 rotate-180" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M2 2h10v2H4v8H2V2zm4 4h6v2H8v4H6V6z"/>
+                        </svg>
+                        <svg class="corner-ornament bottom-1.5 left-1.5 -rotate-90" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M2 2h10v2H4v8H2V2zm4 4h6v2H8v4H6V6z"/>
+                        </svg>
+
+                        <!-- 封面頂部神秘星月圖騰 -->
+                        <div class="mt-4 flex flex-col items-center">
+                            <svg class="w-12 h-12 text-amber-400/90 drop-shadow-[0_0_8px_rgba(212,175,55,0.5)]" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="32" cy="32" r="24" stroke-dasharray="2 3"/>
+                                <path d="M36 14a18 18 0 1 0 14 28 14 14 0 1 1-14-28z" fill="rgba(212,175,55,0.15)"/>
+                                <path d="M44 18l1.5 3.5L49 23l-3.5 1.5L44 28l-1.5-3.5L39 23l3.5-1.5L44 18z" fill="currentColor"/>
+                            </svg>
+                        </div>
+
+                        <!-- 封面主標題 -->
+                        <div class="text-center my-auto">
+                            <p class="font-cinzel text-[10px] sm:text-xs tracking-[0.35em] text-amber-300/70 mb-2">THE BOOK OF</p>
+                            <h1 class="text-3xl sm:text-4xl font-bold tracking-[0.2em] gold-text mb-2 pl-[0.2em]">答案之書</h1>
+                            <p class="font-cinzel text-xs sm:text-sm tracking-[0.3em] text-amber-300/80">ANSWERS</p>
+                            
+                            <div class="w-16 h-[1px] bg-gradient-to-r from-transparent via-amber-400/70 to-transparent mx-auto my-5"></div>
+                            
+                            <p id="cover-hint" class="text-xs sm:text-sm text-amber-100/75 leading-relaxed px-2">
+                                閉上雙眼，在心中默念你的問題<br>
+                                <span class="text-amber-300/90 text-xs mt-1 inline-block">按住書本或下方按鈕開始感應</span>
+                            </p>
+                        </div>
+
+                        <!-- 封面底部羅盤裝飾 -->
+                        <div class="mb-2 text-amber-400/60 text-xs tracking-[0.3em] font-cinzel">
+                            ✧ SEEK & YOU SHALL FIND ✧
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 底部操作控制區 -->
+        <div class="w-full max-w-sm mt-6 flex flex-col items-center space-y-3 z-20">
+            
+            <!-- 狀態 1 & 2：按住感應 / 點擊停下按鈕 -->
+            <button 
+                id="btn-action" 
+                class="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-amber-700 via-amber-500 to-amber-700 text-stone-950 font-bold text-base sm:text-lg tracking-widest shadow-[0_0_25px_rgba(212,175,55,0.35)] hover:shadow-[0_0_35px_rgba(212,175,55,0.6)] active:scale-95 transition-all duration-200 flex items-center justify-center space-x-2 cursor-pointer"
+            >
+                <span id="btn-action-icon">✦</span>
+                <span id="btn-action-text">按住開始感應翻頁</span>
+            </button>
+
+            <!-- 輔助提示文字 -->
+            <p id="sub-instruction" class="text-xs text-amber-200/60 text-center h-4 transition-opacity">
+                長按累積能量，鬆開手即刻揭曉答案（或點擊書本）
+            </p>
+
+            <!-- 狀態 3：揭曉答案後的「合上書本 / 再問一次」按鈕 -->
+            <button 
+                id="btn-reset" 
+                class="hidden w-full py-3.5 px-6 rounded-full bg-white/10 hover:bg-white/15 border border-amber-400/50 text-amber-200 font-semibold text-base tracking-widest shadow-lg active:scale-95 transition-all duration-200 flex items-center justify-center space-x-2 cursor-pointer backdrop-blur-sm"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                <span>合上書本 · 再問一次</span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- 頁尾版權與說明 -->
+    <footer class="text-center text-[11px] text-amber-200/40 py-2 z-10">
+        心誠則靈 · 每一頁都是宇宙給你的溫柔提示
+    </footer>
+
+    <!-- 歷史足跡彈窗 (Modal) -->
+    <div id="history-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-[#1b1024] border border-amber-500/40 rounded-2xl w-full max-w-md max-h-[80vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 border-b border-amber-500/20 flex justify-between items-center">
+                <h3 class="text-base font-bold text-amber-200 tracking-wider flex items-center gap-2">
+                    <span>✦</span> 啟示足跡紀錄
+                </h3>
+                <button id="close-history" class="text-amber-300/70 hover:text-amber-200 p-1 rounded-lg">✕</button>
+            </div>
+            <div id="history-list" class="p-4 overflow-y-auto space-y-3 flex-1 text-sm">
+                <!-- 動態填入紀錄 -->
+            </div>
+            <div class="p-3 border-t border-amber-500/20 flex justify-between items-center bg-black/20">
+                <button id="clear-history" class="text-xs text-rose-400/80 hover:text-rose-300 px-2 py-1">清除紀錄</button>
+                <button id="close-history-btn" class="text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 px-4 py-1.5 rounded-full border border-amber-500/30">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ==========================================
+         * 1. 經典答案之書語錄庫 (共 64 句繁體中文啟示)
+         * ==========================================
+         */
+        const ANSWERS_DATABASE = [
+            { zh: "毫無疑問，放手去做吧。", en: "WITHOUT A DOUBT" },
+            { zh: "現在還不是時候，請再等等。", en: "NOT THE RIGHT TIME" },
+            { zh: "答案就在你心中，你早已知道。", en: "YOU ALREADY KNOW" },
+            { zh: "這件事將會帶來意想不到的好運。", en: "UNEXPECTED LUCK AWAITS" },
+            { zh: "別再猶豫了，機會稍縱即逝。", en: "DO NOT HESITATE" },
+            { zh: "退後一步，你會看得更清楚。", en: "STEP BACK TO SEE CLEARLY" },
+            { zh: "尋求身邊信任之人的建議。", en: "SEEK TRUSTED ADVICE" },
+            { zh: "是的，但前提是你必須全力以赴。", en: "YES, IF YOU GIVE YOUR ALL" },
+            { zh: "放下執念，事情自然會有轉機。", en: "LET GO AND LET IT FLOW" },
+            { zh: "保持耐心，美好的事物需要時間醞釀。", en: "PATIENCE BRINGS REWARDS" },
+            { zh: "這是一個絕佳的開始。", en: "A WONDERFUL BEGINNING" },
+            { zh: "不要被眼前的表象所迷惑。", en: "LOOK BEYOND THE SURFACE" },
+            { zh: "相信你的直覺，它不會背叛你。", en: "TRUST YOUR INTUITION" },
+            { zh: "重新審視你的計畫，做些微調。", en: "REASSESS AND ADJUST" },
+            { zh: "結果可能會出乎你的意料，但那是好事。", en: "A PLEASANT SURPRISE" },
+            { zh: "別為小事煩惱，把目光放遠。", en: "FOCUS ON THE BIGGER PICTURE" },
+            { zh: "勇敢跨出舒適圈，奇蹟會發生。", en: "STEP OUT OF YOUR COMFORT ZONE" },
+            { zh: "目前缺乏足夠的資訊，先別下定論。", en: "GATHER MORE INFORMATION" },
+            { zh: "這件事需要更多的合作與溝通。", en: "COMMUNICATION IS KEY" },
+            { zh: "否，這並不是最適合你的道路。", en: "NO, NOT THIS PATH" },
+            { zh: "專注於當下，未來自會水到渠成。", en: "STAY IN THE PRESENT" },
+            { zh: "你所擔心的事情並不會發生。", en: "YOUR WORRIES ARE UNFOUNDED" },
+            { zh: "給自己多一點肯定與信心。", en: "BELIEVE IN YOURSELF" },
+            { zh: "時機已經成熟，立刻行動。", en: "THE TIME IS NOW" },
+            { zh: "保持低調，靜觀其變。", en: "KEEP A LOW PROFILE" },
+            { zh: "這將是一次寶貴的學習經驗。", en: "A VALUABLE LESSON" },
+            { zh: "別讓過去的陰影阻礙你的腳步。", en: "LEAVE THE PAST BEHIND" },
+            { zh: "答案是肯定的，宇宙正在支持你。", en: "YES, THE UNIVERSE SUPPORTS YOU" },
+            { zh: "試著從另一個角度思考這個問題。", en: "SHIFT YOUR PERSPECTIVE" },
+            { zh: "先照顧好自己的情緒與健康。", en: "PRIORITIZE YOUR WELL-BEING" },
+            { zh: "一切都在往好的方向發展。", en: "THINGS ARE IMPROVING" },
+            { zh: "這需要一點冒險精神。", en: "TAKE A CALCULATED RISK" },
+            { zh: "不要急於求成，穩紮穩打才是上策。", en: "SLOW AND STEADY WINS" },
+            { zh: "傾聽對方的真實想法。", en: "LISTEN WITH EMPATHY" },
+            { zh: "你已經準備好了，迎接挑戰吧。", en: "YOU ARE READY" },
+            { zh: "暫時擱置這個問題，休息一下。", en: "TAKE A BREAK FROM IT" },
+            { zh: "堅持下去，曙光就在不遠處。", en: "PERSEVERE, DAWN IS NEAR" },
+            { zh: "這是一個值得投資的決定。", en: "A WORTHWHILE INVESTMENT" },
+            { zh: "別把責任都攬在自己身上。", en: "SHARE THE BURDEN" },
+            { zh: "順其自然，是最好的安排。", en: "GO WITH THE FLOW" },
+            { zh: "你的付出很快就會得到回報。", en: "YOUR EFFORTS WILL PAY OFF" },
+            { zh: "小心謹慎，細節決定成敗。", en: "PAY ATTENTION TO DETAILS" },
+            { zh: "是時候做出明確的選擇了。", en: "MAKE A CLEAR CHOICE" },
+            { zh: "擁抱改變，它會帶來新的活力。", en: "EMBRACE THE CHANGE" },
+            { zh: "不要妥協你的核心原則。", en: "STAND BY YOUR PRINCIPLES" },
+            { zh: "笑一笑，事情沒有你想的那麼嚴肅。", en: "LIGHTEN UP AND SMILE" },
+            { zh: "這件事的關鍵在於「真誠」。", en: "SINCERITY IS THE KEY" },
+            { zh: "等待更好的選項出現。", en: "WAIT FOR A BETTER OPTION" },
+            { zh: "相信時間會給你最公正的答案。", en: "TIME WILL TELL" },
+            { zh: "與其空想，不如現在就動手試試。", en: "ACTION CURES FEAR" },
+            { zh: "你比自己想像的還要強大。", en: "YOU ARE STRONGER THAN YOU THINK" },
+            { zh: "這是一段緣分的開始。", en: "A DESTINED CONNECTION" },
+            { zh: "學會說「不」，保護你的能量。", en: "LEARN TO SAY NO" },
+            { zh: "保持開放的心態，接納所有可能。", en: "KEEP AN OPEN MIND" },
+            { zh: "過去的努力正在為你鋪路。", en: "PAST EFFORTS PAVE THE WAY" },
+            { zh: "別讓別人的期待左右你的人生。", en: "LIVE FOR YOURSELF" },
+            { zh: "現在是整理思緒、重新出發的好時機。", en: "CLEAR YOUR MIND AND RESTART" },
+            { zh: "肯定的，而且比你預期的還要順利。", en: "YES, SMOOTHER THAN EXPECTED" },
+            { zh: "多一點幽默感，化解眼前的僵局。", en: "USE HUMOR TO BREAK THE ICE" },
+            { zh: "答案是否定的，但這是對你的保護。", en: "NO, IT IS FOR YOUR PROTECTION" },
+            { zh: "把注意力放回你真正熱愛的事物上。", en: "FOCUS ON YOUR PASSION" },
+            { zh: "一個意想不到的貴人將會出現。", en: "AN UNEXPECTED ALLY WILL APPEAR" },
+            { zh: "坦誠面對自己的渴望。", en: "BE HONEST WITH YOUR DESIRES" },
+            { zh: "深呼吸，一切都會沒事的。", en: "BREATHE, EVERYTHING WILL BE FINE" }
+        ];
+
+        /**
+         * ==========================================
+         * 2. Web Audio API 音效合成器 (無需外部檔案)
+         * ==========================================
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            // 合成單次書頁翻動的沙沙紙張聲
+            playPageFlip() {
+                if (this.muted) return;
+                this.init();
+
+                const duration = 0.08;
+                const bufferSize = this.ctx.sampleRate * duration;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+
+                // 生成帶包絡的白噪音模擬紙張摩擦
+                for (let i = 0; i < bufferSize; i++) {
+                    const env = Math.sin((i / bufferSize) * Math.PI);
+                    data[i] = (Math.random() * 2 - 1) * env * 0.35;
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                // 帶通濾波器讓聲音更像厚紙張翻動
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1100 + Math.random() * 500;
+                filter.Q.value = 1.4;
+
+                const gainNode = this.ctx.createGain();
+                gainNode.gain.setValueAtTime(0.4, this.ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+
+                noise.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(this.ctx.destination);
+
+                noise.start();
+            }
+
+            // 合成揭曉答案時的神秘空靈風鈴和弦
+            playRevealChime() {
+                if (this.muted) return;
+                this.init();
+
+                const now = this.ctx.currentTime;
+                // D大調九和弦頻率 (神秘溫暖感)
+                const freqs = [293.66, 440.00, 554.37, 659.25, 880.00]; 
+
+                freqs.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+                    gain.gain.linearRampToValueAtTime(0.08 / (idx * 0.4 + 1), now + idx * 0.06 + 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.06 + 2.2);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now + idx * 0.06);
+                    osc.stop(now + idx * 0.06 + 2.3);
+                });
+            }
+
+            // 合上書本的低沉厚重聲
+            playBookClose() {
+                if (this.muted) return;
+                this.init();
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(110, now);
+                osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+
+                gain.gain.setValueAtTime(0.35, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.22);
+            }
+        }
+
+        const sound = new SoundEngine();
+
+        /**
+         * ==========================================
+         * 3. 應用程式狀態與互動邏輯
+         * ==========================================
+         */
+        const STATE = {
+            IDLE: 'IDLE',           // 封面合上，等待提問
+            FLIPPING: 'FLIPPING',   // 正在快速翻頁感應中
+            REVEALED: 'REVEALED'    // 書本已翻開，顯示答案
+        };
+
+        let currentState = STATE.IDLE;
+        let flipInterval = null;
+        let lastAnswerIndex = -1;
+        let historyRecords = JSON.parse(localStorage.getItem('book_of_answers_history') || '[]');
+
+        // DOM 元素參照
+        const theBook = document.getElementById('the-book');
+        const bookCover = document.getElementById('book-cover');
+        const flippingContainer = document.getElementById('flipping-container');
+        const btnAction = document.getElementById('btn-action');
+        const btnActionText = document.getElementById('btn-action-text');
+        const btnActionIcon = document.getElementById('btn-action-icon');
+        const btnReset = document.getElementById('btn-reset');
+        const subInstruction = document.getElementById('sub-instruction');
+        
+        const answerTextEl = document.getElementById('answer-text');
+        const answerSubtextEl = document.getElementById('answer-subtext');
+        const pageNumberEl = document.getElementById('page-number');
+        const revealedQuestionEl = document.getElementById('revealed-question');
+        const userQuestionInput = document.getElementById('user-question');
+        const clearQuestionBtn = document.getElementById('clear-question');
+
+        // 開始翻頁感應
+        function startFlipping(e) {
+            if (e) e.preventDefault();
+            if (currentState !== STATE.IDLE) return;
+
+            currentState = STATE.FLIPPING;
+            sound.init();
+
+            // 視覺狀態切換：微幅打開封面並啟動震動光暈
+            theBook.classList.remove('book-glow');
+            theBook.classList.add('book-channeling');
+            bookCover.style.transform = 'rotateY(-28deg)';
+
+            // 更新按鈕狀態為「正在感應，鬆開或點擊停下」
+            btnAction.classList.remove('from-amber-700', 'via-amber-500', 'to-amber-700');
+            btnAction.classList.add('from-amber-400', 'via-yellow-200', 'to-amber-400', 'scale-105');
+            btnActionIcon.textContent = '✧';
+            btnActionText.textContent = '感應中... 鬆開揭曉答案';
+            subInstruction.textContent = '專注想著你的問題，隨時停下...';
+
+            // 立即產生第一片翻頁並播放音效
+            spawnFlippingLeaf();
+            sound.playPageFlip();
+
+            // 持續快速翻頁動畫
+            flipInterval = setInterval(() => {
+                spawnFlippingLeaf();
+                sound.playPageFlip();
+            }, 130);
+        }
+
+        // 動態產生單張書頁飛過效果
+        function spawnFlippingLeaf() {
+            const leaf = document.createElement('div');
+            leaf.className = 'flipping-leaf animate-leaf';
+            flippingContainer.appendChild(leaf);
+
+            // 動畫結束後移除 DOM 避免記憶體累積
+            setTimeout(() => {
+                if (leaf.parentNode) {
+                    leaf.parentNode.removeChild(leaf);
+                }
+            }, 350);
+        }
+
+        // 停止翻頁並揭曉答案
+        function stopAndReveal() {
+            if (currentState !== STATE.FLIPPING) return;
+
+            currentState = STATE.REVEALED;
+            clearInterval(flipInterval);
+            flipInterval = null;
+
+            // 隨機挑選一句不與上次重複的答案
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * ANSWERS_DATABASE.length);
+            } while (randomIndex === lastAnswerIndex && ANSWERS_DATABASE.length > 1);
+            lastAnswerIndex = randomIndex;
+
+            const chosenAnswer = ANSWERS_DATABASE[randomIndex];
+            const randomPage = Math.floor(Math.random() * 480) + 12;
+
+            // 填入答案內容與動畫
+            answerTextEl.textContent = chosenAnswer.zh;
+            answerSubtextEl.textContent = chosenAnswer.en;
+            pageNumberEl.textContent = `P. ${randomPage}`;
+
+            // 若使用者有輸入問題，顯示於答案上方並儲存紀錄
+            const questionStr = userQuestionInput.value.trim();
+            if (questionStr) {
+                revealedQuestionEl.textContent = `「${questionStr}」`;
+                revealedQuestionEl.classList.remove('hidden');
+            } else {
+                revealedQuestionEl.classList.add('hidden');
+            }
+
+            // 儲存到歷史足跡
+            saveHistory(questionStr || '（心中默念之問）', chosenAnswer.zh);
+
+            // 重置文字淡入動畫
+            answerTextEl.classList.remove('answer-reveal');
+            void answerTextEl.offsetWidth; // 觸發 reflow
+            answerTextEl.classList.add('answer-reveal');
+
+            // 清除封面行內樣式並加上完全翻開 Class
+            theBook.classList.remove('book-channeling');
+            bookCover.style.transform = '';
+            theBook.classList.add('is-open');
+
+            // 播放揭曉音效
+            sound.playRevealChime();
+
+            // 切換底部按鈕顯示「合上書本 / 再問一次」
+            btnAction.classList.add('hidden');
+            btnAction.classList.remove('scale-105', 'from-amber-400', 'via-yellow-200', 'to-amber-400');
+            btnAction.classList.add('from-amber-700', 'via-amber-500', 'to-amber-700');
+            subInstruction.classList.add('opacity-0');
+            btnReset.classList.remove('hidden');
+        }
+
+        // 合上書本，重置回初始狀態
+        function resetBook() {
+            if (currentState !== STATE.REVEALED) return;
+
+            currentState = STATE.IDLE;
+            sound.playBookClose();
+
+            // 合上封面
+            theBook.classList.remove('is-open');
+            setTimeout(() => {
+                if (currentState === STATE.IDLE) {
+                    theBook.classList.add('book-glow');
+                }
+            }, 800);
+
+            // 恢復按鈕狀態
+            btnReset.classList.add('hidden');
+            btnAction.classList.remove('hidden');
+            btnActionIcon.textContent = '✦';
+            btnActionText.textContent = '按住開始感應翻頁';
+            subInstruction.textContent = '長按累積能量，鬆開手即刻揭曉答案（或點擊書本）';
+            subInstruction.classList.remove('opacity-0');
+        }
+
+        /**
+         * ==========================================
+         * 4. 事件監聽綁定 (支援滑鼠、觸控與點擊切換)
+         * ==========================================
+         */
+        // 按鈕長按與鬆開事件 (桌機滑鼠 + 手機觸控)
+        btnAction.addEventListener('mousedown', startFlipping);
+        btnAction.addEventListener('touchstart', startFlipping, { passive: false });
+
+        window.addEventListener('mouseup', () => {
+            if (currentState === STATE.FLIPPING) {
+                stopAndReveal();
+            }
+        });
+
+        window.addEventListener('touchend', () => {
+            if (currentState === STATE.FLIPPING) {
+                stopAndReveal();
+            }
+        });
+
+        // 支援直接按住或點擊書本封面互動
+        bookCover.addEventListener('mousedown', startFlipping);
+        bookCover.addEventListener('touchstart', startFlipping, { passive: false });
+
+        // 重新提問按鈕
+        btnReset.addEventListener('click', resetBook);
+
+        // 問題輸入框清除按鈕控制
+        userQuestionInput.addEventListener('input', () => {
+            if (userQuestionInput.value.length > 0) {
+                clearQuestionBtn.classList.remove('hidden');
+            } else {
+                clearQuestionBtn.classList.add('hidden');
+            }
+        });
+
+        clearQuestionBtn.addEventListener('click', () => {
+            userQuestionInput.value = '';
+            clearQuestionBtn.classList.add('hidden');
+            userQuestionInput.focus();
+        });
+
+        // 音效開關
+        const btnSound = document.getElementById('btn-sound');
+        const iconSoundOn = document.getElementById('icon-sound-on');
+        const iconSoundOff = document.getElementById('icon-sound-off');
+
+        btnSound.addEventListener('click', () => {
+            const isMuted = sound.toggleMute();
+            if (isMuted) {
+                iconSoundOn.classList.add('hidden');
+                iconSoundOff.classList.remove('hidden');
+            } else {
+                iconSoundOn.classList.remove('hidden');
+                iconSoundOff.classList.add('hidden');
+                sound.playPageFlip();
+            }
+        });
+
+        /**
+         * ==========================================
+         * 5. 歷史足跡儲存與 Modal 控制
+         * ==========================================
+         */
+        const historyModal = document.getElementById('history-modal');
+        const historyList = document.getElementById('history-list');
+        const btnHistory = document.getElementById('btn-history');
+        const closeHistory = document.getElementById('close-history');
+        const closeHistoryBtn = document.getElementById('close-history-btn');
+        const clearHistoryBtn = document.getElementById('clear-history');
+
+        function saveHistory(question, answer) {
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            historyRecords.unshift({ question, answer, time: timeStr });
+            if (historyRecords.length > 20) historyRecords.pop();
+            localStorage.setItem('book_of_answers_history', JSON.stringify(historyRecords));
+        }
+
+        function renderHistory() {
+            if (historyRecords.length === 0) {
+                historyList.innerHTML = `<div class="text-center text-amber-200/40 py-8">尚未留下任何提問足跡</div>`;
+                return;
+            }
+            historyList.innerHTML = historyRecords.map(item => `
+                <div class="p-3 rounded-xl bg-white/5 border border-amber-500/20">
+                    <div class="flex justify-between text-xs text-amber-300/60 mb-1">
+                        <span>問：${escapeHTML(item.question)}</span>
+                        <span>${item.time}</span>
+                    </div>
+                    <div class="text-amber-100 font-semibold text-base">「${escapeHTML(item.answer)}」</div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        function openModal() {
+            renderHistory();
+            historyModal.classList.remove('hidden');
+            setTimeout(() => historyModal.classList.remove('opacity-0'), 10);
+        }
+
+        function closeModal() {
+            historyModal.classList.add('opacity-0');
+            setTimeout(() => historyModal.classList.add('hidden'), 300);
+        }
+
+        btnHistory.addEventListener('click', openModal);
+        closeHistory.addEventListener('click', closeModal);
+        closeHistoryBtn.addEventListener('click', closeModal);
+        historyModal.addEventListener('click', (e) => {
+            if (e.target === historyModal) closeModal();
+        });
+
+        clearHistoryBtn.addEventListener('click', () => {
+            historyRecords = [];
+            localStorage.removeItem('book_of_answers_history');
+            renderHistory();
+        });
+
+        /**
+         * ==========================================
+         * 6. 背景神秘金色星塵粒子動畫
+         * ==========================================
+         */
+        const canvas = document.getElementById('stardust-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.4;
+                this.speedY = -(Math.random() * 0.35 + 0.1);
+                this.speedX = (Math.random() - 0.5) * 0.2;
+                this.alpha = Math.random() * 0.6 + 0.1;
+                this.fadeDir = Math.random() > 0.5 ? 0.005 : -0.005;
+            }
+            update() {
+                // 感應翻頁時粒子加速向上流動
+                const boost = currentState === STATE.FLIPPING ? 4.5 : 1;
+                this.y += this.speedY * boost;
+                this.x += this.speedX;
+                this.alpha += this.fadeDir;
+
+                if (this.alpha >= 0.8 || this.alpha <= 0.1) {
+                    this.fadeDir = -this.fadeDir;
+                }
+                if (this.y < -10) {
+                    this.y = canvas.height + 10;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(243, 229, 171, ${this.alpha})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 65; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+    </script>
+</body>
+</html>
